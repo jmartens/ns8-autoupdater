@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+import configparser
+import json
+import os
+import subprocess
+import sys
+import agent
+from autoupdater_helpers import sync_smtp_env
+
+data = json.load(sys.stdin)
+
+mail_module = data["mail_module"].strip()
+notify_email = data["notify_email"].strip()
+
+agent.set_env("MAIL_MODULE", mail_module)
+agent.set_env("NOTIFY_EMAIL", notify_email)
+agent.set_env("OS_UPDATES", str(data["os_updates"]))
+agent.set_env("NS8_UPDATES", str(data["ns8_updates"]))
+agent.set_env("SCHEDULE_TIME", data["schedule_time"])
+agent.set_env("RANDOM_DELAY", data["random_delay"])
+agent.set_env("UPDATE_MODE", data["update_mode"])
+
+sync_smtp_env(mail_module)
+
+mode = data["update_mode"]
+sendmail_bin = os.path.abspath("../bin/ns8-autoupdater-sendmail")
+
+config = configparser.ConfigParser()
+config.read("/etc/dnf/automatic.conf")
+for section in ("commands", "emitters", "command_email"):
+    if not config.has_section(section):
+        config.add_section(section)
+
+config["commands"]["download_updates"] = "yes"
+config["commands"]["apply_updates"] = "yes" if mode in ("apply", "reboot") else "no"
+config["commands"]["reboot"] = "when-needed" if mode == "reboot" else "never"
+
+config["emitters"]["emit_via"] = "stdio,command_email" if notify_email else "stdio"
+config["command_email"]["email_from"] = f"root@{os.uname().nodename}"
+config["command_email"]["email_to"] = notify_email
+config["command_email"]["command_format"] = f"{sendmail_bin} {{subject}} {{email_from}} {{email_to}}"
+
+with open("/etc/dnf/automatic.conf", "w", encoding="utf-8") as f:
+    config.write(f)
+
+override_dir = "/etc/systemd/system/dnf-automatic.timer.d"
+os.makedirs(override_dir, exist_ok=True)
+with open(os.path.join(override_dir, "override.conf"), "w", encoding="utf-8") as f:
+    f.write(f"[Timer]\nOnCalendar=\nOnCalendar=*-*-* {data['schedule_time']}\nRandomizedDelaySec={data['random_delay']}\n")
+
+subprocess.run(["systemctl", "daemon-reload"], check=True)
+timer_action = "enable" if data["os_updates"] else "disable"
+subprocess.run(["systemctl", timer_action, "--now", "dnf-automatic.timer"], check=True)

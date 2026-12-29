@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+import os
+import smtplib
+import ssl
+import sys
+from email.message import EmailMessage
+import agent
+
+subject = sys.argv[1]
+mail_from = sys.argv[2]
+mail_to = sys.argv[3]
+body = sys.stdin.read()
+
+state_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "state")
+env = agent.read_envfile(os.path.join(state_dir, "smtp.env"))
+
+smtp_host = env.get("SMTP_HOST", "127.0.0.1")
+smtp_port = int(env.get("SMTP_PORT", "25"))
+smtp_tls = env.get("SMTP_TLS", "0") == "1"
+smtp_user = env.get("SMTP_USER", "")
+smtp_pass = env.get("SMTP_PASS", "")
+
+msg = EmailMessage()
+msg["Subject"] = subject
+msg["From"] = mail_from
+msg["To"] = mail_to
+msg.set_content(body)
+
+if smtp_tls and smtp_port == 465:
+    context = ssl.create_default_context()
+    server = smtplib.SMTP_SSL(smtp_host, smtp_port, context=context, timeout=30)
+else:
+    server = smtplib.SMTP(smtp_host, smtp_port, timeout=30)
+    if smtp_tls:
+        server.starttls(context=ssl.create_default_context())
+
+with server:
+    if smtp_user and smtp_pass:
+        server.login(smtp_user, smtp_pass)
+    server.send_message(msg)
