@@ -37,112 +37,142 @@
             :line-count="8"
           />
           <cv-form v-else @submit.prevent="configureModule">
-            <NsComboBox
-              v-model="mailModule"
-              :options="availableMailModules"
-              :label="$t('settings.mail_module_label')"
-              :title="$t('settings.mail_module_title')"
-              :helper-text="$t('settings.mail_module_helper')"
-              :disabled="loading.configureModule"
-              class="mg-bottom"
-            />
+            <!-- Section 1: Operating System Updates -->
+            <div class="form-section">
+              <h4 class="section-title">
+                {{ $t("settings.section_os_updates") }}
+              </h4>
+              <p class="section-description">
+                {{ $t("settings.section_os_updates_description") }}
+              </p>
 
-            <NsTextInput
-              v-model.trim="notifyEmail"
-              :label="$t('settings.notify_email_label')"
-              :placeholder="$t('settings.notify_email_placeholder')"
-              :helper-text="$t('settings.notify_email_helper')"
-              :invalid-message="error.notify_email"
-              :disabled="loading.configureModule"
-              type="email"
-            />
+              <NsToggle
+                v-model="osUpdates"
+                value="osUpdates"
+                :label="$t('settings.os_updates_label')"
+                :form-item="true"
+                :disabled="loading.configureModule"
+              >
+                <template slot="text-left">{{ $t("common.disabled") }}</template>
+                <template slot="text-right">{{ $t("common.enabled") }}</template>
+              </NsToggle>
 
-            <NsToggle
-              v-model="osUpdates"
-              value="osUpdates"
-              :label="$t('settings.os_updates_label')"
-              :form-item="true"
-              :disabled="loading.configureModule"
-            >
-              <template slot="text-left">{{ $t("common.disabled") }}</template>
-              <template slot="text-right">{{ $t("common.enabled") }}</template>
-            </NsToggle>
-
-            <NsToggle
-              v-model="ns8Updates"
-              value="ns8Updates"
-              :label="$t('settings.ns8_updates_label')"
-              :form-item="true"
-              :disabled="loading.configureModule"
-            >
-              <template slot="text-left">{{ $t("common.disabled") }}</template>
-              <template slot="text-right">{{ $t("common.enabled") }}</template>
-            </NsToggle>
-
-            <NsTextInput
-              v-model.trim="scheduleTime"
-              :label="$t('settings.schedule_time_label')"
-              :placeholder="'01:00'"
-              :helper-text="$t('settings.schedule_time_helper')"
-              :invalid-message="error.schedule_time"
-              :disabled="loading.configureModule"
-            />
-
-            <NsTextInput
-              v-model.trim="randomDelay"
-              :label="$t('settings.random_delay_label')"
-              :placeholder="'10m'"
-              :helper-text="$t('settings.random_delay_helper')"
-              :invalid-message="error.random_delay"
-              :disabled="loading.configureModule"
-            />
-
-            <div v-if="osUpdates" class="mg-bottom">
-              <label class="bx--label">
-                {{ $t("settings.update_mode_label") }}
-              </label>
-              <cv-radio-group :vertical="true">
-                <cv-radio-button
-                  v-model="updateMode"
-                  name="updateMode"
-                  value="download"
-                  :label="$t('settings.update_mode_download')"
-                  :disabled="loading.configureModule"
-                />
-                <cv-radio-button
-                  v-model="updateMode"
-                  name="updateMode"
-                  value="apply"
-                  :label="$t('settings.update_mode_apply')"
-                  :disabled="loading.configureModule"
-                />
-                <cv-radio-button
-                  v-model="updateMode"
-                  name="updateMode"
-                  value="reboot"
-                  :label="$t('settings.update_mode_reboot')"
-                  :disabled="loading.configureModule"
-                />
-              </cv-radio-group>
+              <div v-if="osUpdates" class="mg-bottom">
+                <label class="bx--label">
+                  {{ $t("settings.update_mode_label") }}
+                </label>
+                <cv-radio-group :vertical="true">
+                  <cv-radio-button
+                    v-model="updateMode"
+                    name="updateMode"
+                    value="download"
+                    :label="$t('settings.update_mode_download')"
+                    :disabled="loading.configureModule"
+                  />
+                  <cv-radio-button
+                    v-model="updateMode"
+                    name="updateMode"
+                    value="apply"
+                    :label="$t('settings.update_mode_apply')"
+                    :disabled="loading.configureModule"
+                  />
+                  <cv-radio-button
+                    v-model="updateMode"
+                    name="updateMode"
+                    value="reboot"
+                    :label="$t('settings.update_mode_reboot')"
+                    :disabled="loading.configureModule"
+                  />
+                </cv-radio-group>
+              </div>
             </div>
 
-            <NsInlineNotification
-              v-if="error.configureModule"
-              kind="error"
-              :title="$t('action.configure-module')"
-              :description="error.configureModule"
-              :showCloseButton="false"
-            />
+            <!-- Section 2: NethServer 8 Core & App Updates -->
+            <div class="form-section">
+              <h4 class="section-title">
+                {{ $t("settings.section_ns8_updates") }}
+              </h4>
+              <p class="section-description">
+                {{ $t("settings.section_ns8_updates_description") }}
+              </p>
 
-            <div class="button-group">
-              <NsButton
-                kind="primary"
-                :icon="Save20"
-                :loading="loading.configureModule"
-                :disabled="loading.configureModule || loading.sendTestMail"
+              <NsToggle
+                v-model="ns8Updates"
+                value="ns8Updates"
+                :label="$t('settings.ns8_updates_label')"
+                :form-item="true"
+                :disabled="loading.configureModule"
               >
-                {{ $t("settings.save") }}
-              </NsButton>
+                <template slot="text-left">{{ $t("common.disabled") }}</template>
+                <template slot="text-right">{{ $t("common.enabled") }}</template>
+              </NsToggle>
+
+              <NsInlineNotification
+                v-if="ns8Updates"
+                kind="info"
+                :title="$t('settings.ns8_updates_info_title')"
+                :description="$t('settings.ns8_updates_info_description')"
+                :showCloseButton="false"
+              />
+            </div>
+
+            <!-- Section 3: Maintenance Window -->
+            <div class="form-section">
+              <h4 class="section-title">
+                {{ $t("settings.section_schedule") }}
+              </h4>
+              <p class="section-description">
+                {{ $t("settings.section_schedule_description") }}
+              </p>
+
+              <NsTextInput
+                v-model.trim="scheduleTime"
+                :label="$t('settings.schedule_time_label')"
+                :placeholder="'01:00'"
+                :helper-text="$t('settings.schedule_time_helper')"
+                :invalid-message="error.schedule_time"
+                :disabled="loading.configureModule"
+              />
+
+              <NsTextInput
+                v-model.trim="randomDelay"
+                :label="$t('settings.random_delay_label')"
+                :placeholder="'10m'"
+                :helper-text="$t('settings.random_delay_helper')"
+                :invalid-message="error.random_delay"
+                :disabled="loading.configureModule"
+              />
+            </div>
+
+            <!-- Section 4: Notifications (with inline Test Email button) -->
+            <div class="form-section">
+              <h4 class="section-title">
+                {{ $t("settings.section_notifications") }}
+              </h4>
+              <p class="section-description">
+                {{ $t("settings.section_notifications_description") }}
+              </p>
+
+              <NsComboBox
+                v-model="mailModule"
+                :options="availableMailModules"
+                :label="$t('settings.mail_module_label')"
+                :title="$t('settings.mail_module_title')"
+                :helper-text="$t('settings.mail_module_helper')"
+                :disabled="loading.configureModule"
+                class="mg-bottom"
+              />
+
+              <NsTextInput
+                v-model.trim="notifyEmail"
+                :label="$t('settings.notify_email_label')"
+                :placeholder="$t('settings.notify_email_placeholder')"
+                :helper-text="$t('settings.notify_email_helper')"
+                :invalid-message="error.notify_email"
+                :disabled="loading.configureModule"
+                type="email"
+              />
+
               <NsButton
                 kind="secondary"
                 type="button"
@@ -154,6 +184,23 @@
                 {{ $t("settings.send_test_mail") }}
               </NsButton>
             </div>
+
+            <NsInlineNotification
+              v-if="error.configureModule"
+              kind="error"
+              :title="$t('action.configure-module')"
+              :description="error.configureModule"
+              :showCloseButton="false"
+            />
+
+            <NsButton
+              kind="primary"
+              :icon="Save20"
+              :loading="loading.configureModule"
+              :disabled="loading.configureModule || loading.sendTestMail"
+            >
+              {{ $t("settings.save") }}
+            </NsButton>
           </cv-form>
         </cv-tile>
       </cv-column>
@@ -406,10 +453,18 @@ export default {
   margin-bottom: $spacing-05;
 }
 
-.button-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-05;
-  margin-top: $spacing-05;
+.form-section {
+  padding-bottom: $spacing-06;
+  margin-bottom: $spacing-06;
+  border-bottom: 1px solid $ui-03;
+}
+
+.section-title {
+  margin-bottom: $spacing-02;
+}
+
+.section-description {
+  color: $text-02;
+  margin-bottom: $spacing-05;
 }
 </style>
