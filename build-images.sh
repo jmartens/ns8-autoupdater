@@ -45,7 +45,6 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.rootfull=1" \
     --label="org.nethserver.max-per-node=1" \
     --label="org.nethserver.images=" \
-    --label="org.nethserver.images=docker.io/jmalloc/echo-server:latest" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
