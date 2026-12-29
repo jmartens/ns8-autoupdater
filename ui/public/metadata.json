@@ -1,19 +1,19 @@
 {
-  "name": "autoupdater",
+  "name": "Auto Updater",
   "description": {
-    "en": "My autoupdater module"
+    "en": "Configure automated operating system (dnf-automatic) and NethServer 8 core/app updates independently per node. Choose between download-only staging, automatic installation, or automatic rebooting when kernel updates require it—complete with custom schedules and email notifications via your cluster mail server or smarthost."
   },
-  "categories": [],
+  "categories": ["system_administration"],
   "authors": [
     {
-      "name": "Name Surname",
-      "email": "author@yourmail.org"
+      "name": "jmartens",
+      "email": "ns8-autoupdater@snetram.nl"
     }
   ],
   "docs": {
-    "documentation_url": "https://docs.autoupdater.com/",
-    "bug_url": "https://github.com/NethServer/dev",
-    "code_url": "https://github.com/author/ns8-autoupdater"
+    "documentation_url": "https://github.com/jmartens/ns8-autoupdater#readme",
+    "bug_url": "https://github.com/jmartens/ns8-autoupdater/issues",
+    "code_url": "https://github.com/jmartens/ns8-autoupdater"
   },
-  "source": "ghcr.io/nethserver/autoupdater"
+  "source": "ghcr.io//jmartens/autoupdater"
 }
