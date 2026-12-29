@@ -15,6 +15,7 @@ services:
     command: >
       bash -c "
         bash build-images.sh &&
+        rm -f /src/autoupdater.tar &&
         podman save -o /src/autoupdater.tar ghcr.io/jmartens/autoupdater:latest
       "
 
