@@ -27,13 +27,17 @@
     "get-status": "Get status",
     "get-name": "Get name",
     "get-configuration": "Get configuration",
-    "configure-module": "Configure Auto Updater"
+    "configure-module": "Configure Auto Updater",
+    "send-test-mail": "Send test email"
   },
   "settings": {
     "title": "Settings",
     "instance_configuration": "Configure {instance}",
     "configuring": "Configuring Auto Updater",
     "save": "Save",
+    "send_test_mail": "Send test email",
+    "sending_test_mail": "Sending test email",
+    "test_mail_sent": "Test email sent successfully",
     "reboot_required_title": "Node reboot required",
     "reboot_required_description": "Kernel or core system updates have been installed and require a reboot to take effect.",
     "mail_module_title": "Mail server",
