@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 import json
 import os
+import shutil
 import subprocess
 import sys
 
 data = json.load(sys.stdin)
+
+shutil.copyfile("../bin/ns8-autoupdater-core-run", "/usr/local/bin/ns8-autoupdater-core-run")
+os.chmod("/usr/local/bin/ns8-autoupdater-core-run", 0o755)
+shutil.copyfile("../systemd/system/ns8-autoupdater-core.service", "/etc/systemd/system/ns8-autoupdater-core.service")
 
 override_dir = "/etc/systemd/system/ns8-autoupdater-core.timer.d"
 os.makedirs(override_dir, exist_ok=True)
