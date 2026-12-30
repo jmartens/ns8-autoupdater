@@ -10,7 +10,16 @@ rdb = agent.redis_connect(use_replica=True)
 
 notify_email = os.environ.get("NOTIFY_EMAIL")
 if notify_email is None:
-    notify_email = rdb.hget("user/admin", "email") or ""
+    notify_email = ""
+    try:
+        sh = agent.get_smarthost_settings(rdb)
+        for field in ("email", "from", "username"):
+            val = (sh.get(field) or "").strip()
+            if "@" in val:
+                notify_email = val
+                break
+    except Exception:
+        pass
 
 is_leader, leader_node_id = get_cluster_role(rdb)
 default_scope = "all_nodes" if is_leader else "local_node"
