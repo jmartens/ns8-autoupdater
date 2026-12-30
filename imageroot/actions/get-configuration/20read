@@ -5,9 +5,15 @@ import subprocess
 import sys
 import agent
 
+rdb = agent.redis_connect(use_replica=True)
+
+notify_email = os.environ.get("NOTIFY_EMAIL")
+if notify_email is None:
+    notify_email = rdb.hget("user/admin", "email") or ""
+
 config = {
     "mail_module": os.environ.get("MAIL_MODULE", "smarthost"),
-    "notify_email": os.environ.get("NOTIFY_EMAIL", ""),
+    "notify_email": notify_email,
     "os_updates": os.environ.get("OS_UPDATES", "True") == "True",
     "ns8_updates": os.environ.get("NS8_UPDATES", "False") == "True",
     "schedule_time": os.environ.get("SCHEDULE_TIME", "01:00"),
@@ -15,7 +21,6 @@ config = {
     "update_mode": os.environ.get("UPDATE_MODE", "download"),
 }
 
-rdb = agent.redis_connect(use_replica=True)
 available_mail = [{"value": "smarthost", "label": "Cluster Smarthost (Default)"}]
 for key in sorted(rdb.scan_iter("module/mail[1-9]*/srv/tcp/submission")):
     mod_id = key.split("/")[1]
