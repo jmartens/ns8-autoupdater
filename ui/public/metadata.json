@@ -15,5 +15,5 @@
     "bug_url": "https://github.com/jmartens/ns8-autoupdater/issues",
     "code_url": "https://github.com/jmartens/ns8-autoupdater"
   },
-  "source": "ghcr.io//jmartens/autoupdater"
+  "source": "ghcr.io/jmartens/autoupdater"
 }
