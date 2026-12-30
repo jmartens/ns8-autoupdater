@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+systemctl disable --now ns8-autoupdater-core.timer 2>/dev/null || true
+rm -f /etc/systemd/system/ns8-autoupdater-core.service /etc/systemd/system/ns8-autoupdater-core.timer
+rm -rf /etc/systemd/system/ns8-autoupdater-core.timer.d
+systemctl daemon-reload

@@ -1,0 +1,9 @@
+[Unit]
+Description=NS8 Automated Core and App Updates
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/api-cli run update-core
+ExecStart=/usr/local/bin/api-cli run update-modules

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+install -m 0644 ../systemd/system/ns8-autoupdater-core.service /etc/systemd/system/
+install -m 0644 ../systemd/system/ns8-autoupdater-core.timer /etc/systemd/system/
+systemctl daemon-reload

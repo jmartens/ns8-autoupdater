@@ -1,0 +1,10 @@
+[Unit]
+Description=Schedule NS8 Core and App Updates
+
+[Timer]
+OnCalendar=*-*-* 01:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
