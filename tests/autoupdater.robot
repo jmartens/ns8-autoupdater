@@ -1,6 +1,5 @@
 *** Settings ***
 Library           SSHLibrary
-Resource          api.resource
 Suite Setup       Setup Suite
 Suite Teardown    Teardown Suite
 
@@ -11,7 +10,7 @@ ${IS_DEBIAN}      ${False}
 
 *** Test Cases ***
 Check if autoupdater is installed correctly
-    ${output} =    Run task    module/${MODULE_ID}    get-configuration    {}
+    ${output} =    Run Task    module/${MODULE_ID}/get-configuration
     Should Be Equal As Strings    ${output['mail_module']}    smarthost
     Should Be Equal As Strings    ${output['notify_email']}    ${EMPTY}
     Should Be Equal    ${output['os_updates']}    ${True}
@@ -22,16 +21,8 @@ Check if autoupdater is installed correctly
     Should Not Be Empty    ${output['available_mail_modules']}
 
 Configure autoupdater in download-only mode
-    ${payload} =    Evaluate    {
-    ...    'mail_module': 'smarthost',
-    ...    'notify_email': '',
-    ...    'os_updates': True,
-    ...    'ns8_updates': False,
-    ...    'schedule_time': '01:00',
-    ...    'random_delay': '10m',
-    ...    'update_mode': 'download'
-    ...    }
-    Run task    module/${MODULE_ID}    configure-module    ${payload}
+    ${payload} =    Set Variable    {"mail_module":"smarthost","notify_email":"","os_updates":true,"ns8_updates":false,"schedule_time":"01:00","random_delay":"10m","update_mode":"download"}
+    Run Task    module/${MODULE_ID}/configure-module    ${payload}
 
     IF    ${IS_DEBIAN}
         ${auto_conf} =    Execute Command    cat /etc/apt/apt.conf.d/20auto-upgrades
@@ -69,16 +60,8 @@ Configure autoupdater in download-only mode
     Should Be Equal As Strings    ${ns8_timer_active}    inactive
 
 Configure autoupdater in apply and reboot mode
-    ${payload} =    Evaluate    {
-    ...    'mail_module': 'smarthost',
-    ...    'notify_email': 'admin@example.com',
-    ...    'os_updates': True,
-    ...    'ns8_updates': True,
-    ...    'schedule_time': '02:30',
-    ...    'random_delay': '15m',
-    ...    'update_mode': 'reboot'
-    ...    }
-    Run task    module/${MODULE_ID}    configure-module    ${payload}
+    ${payload} =    Set Variable    {"mail_module":"smarthost","notify_email":"admin@example.com","os_updates":true,"ns8_updates":true,"schedule_time":"02:30","random_delay":"15m","update_mode":"reboot"}
+    Run Task    module/${MODULE_ID}/configure-module    ${payload}
 
     IF    ${IS_DEBIAN}
         ${auto_conf} =    Execute Command    cat /etc/apt/apt.conf.d/20auto-upgrades
@@ -123,25 +106,39 @@ Configure autoupdater in apply and reboot mode
     END
     Should Contain    ${os_svc_override}    SyslogIdentifier=${MODULE_ID}
 
-    ${status} =    Run task    module/${MODULE_ID}    get-status    {}
+    ${status} =    Run Task    module/${MODULE_ID}/get-status
     Should Be Equal    ${status['timers']['os_updates']['installed']}    ${True}
     Should Be Equal    ${status['timers']['os_updates']['active']}    ${True}
     Should Be Equal    ${status['timers']['ns8_updates']['installed']}    ${True}
     Should Be Equal    ${status['timers']['ns8_updates']['active']}    ${True}
 
 Remove autoupdater module cleanly
-    Run task    cluster    remove-module    {"module_id": "${MODULE_ID}", "preserve_data": false}
+    ${rc} =    Execute Command    remove-module --no-preserve ${MODULE_ID}    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0
     ${ns8_timer_exists} =    Execute Command    test -f /etc/systemd/system/ns8-autoupdater-core.timer && echo yes || echo no
     Should Be Equal As Strings    ${ns8_timer_exists}    no
 
 *** Keywords ***
+Run Task
+    [Arguments]    ${action}    ${data}=${EMPTY}
+    IF    '${data}' == '${EMPTY}'
+        ${stdout}    ${stderr}    ${rc} =    Execute Command    api-cli run ${action}    return_rc=True    return_stdout=True    return_stderr=True
+    ELSE
+        ${stdout}    ${stderr}    ${rc} =    Execute Command    api-cli run ${action} --data '${data}'    return_rc=True    return_stdout=True    return_stderr=True
+    END
+    Should Be Equal As Integers    ${rc}    0    msg=${stderr}
+    ${parsed} =    Evaluate    json.loads('''${stdout}''') if '''${stdout}'''.strip() else {}    modules=json
+    RETURN    ${parsed}
+
 Setup Suite
     ${rc} =    Execute Command    command -v apt-get >/dev/null 2>&1    return_rc=True    return_stdout=False
     IF    ${rc} == 0
         Set Suite Variable    ${IS_DEBIAN}    ${True}
     END
-    ${out} =    Run task    cluster    add-module    {"image": "${IMAGE_URL}", "node": 1}
-    Set Suite Variable    ${MODULE_ID}    ${out['module_id']}
+    ${output}    ${rc} =    Execute Command    add-module ${IMAGE_URL} 1    return_rc=True
+    Should Be Equal As Integers    ${rc}    0
+    &{out} =    Evaluate    ${output}
+    Set Suite Variable    ${MODULE_ID}    ${out.module_id}
 
 Teardown Suite
-    Run Keyword And Ignore Error    Run task    cluster    remove-module    {"module_id": "${MODULE_ID}", "preserve_data": false}
+    Run Keyword And Ignore Error    Execute Command    remove-module --no-preserve ${MODULE_ID}
