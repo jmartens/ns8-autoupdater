@@ -6,4 +6,5 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 SyslogIdentifier=__MODULE_ID__
+EnvironmentFile=-/var/lib/nethserver/__MODULE_ID__/state/environment
 ExecStart=/usr/local/bin/ns8-autoupdater-core-run

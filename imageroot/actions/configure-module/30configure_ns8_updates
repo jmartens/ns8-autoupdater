@@ -3,10 +3,21 @@ import json
 import os
 import shutil
 import sys
+import agent
 from autoupdater import configure_systemd_timer
+from autoupdater_helpers import get_cluster_role
 
 data = json.load(sys.stdin)
 module_id = os.environ.get("MODULE_ID", "autoupdater")
+
+rdb = agent.redis_connect(use_replica=True)
+is_leader, _ = get_cluster_role(rdb)
+default_scope = "all_nodes" if is_leader else "local_node"
+scope = data.get("ns8_update_scope", default_scope)
+if not is_leader:
+    scope = "local_node"
+
+agent.set_env("NS8_UPDATE_SCOPE", scope)
 
 shutil.copyfile("../bin/ns8-autoupdater-core-run", "/usr/local/bin/ns8-autoupdater-core-run")
 os.chmod("/usr/local/bin/ns8-autoupdater-core-run", 0o755)

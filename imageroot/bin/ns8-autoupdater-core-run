@@ -1,5 +1,6 @@
 #!/usr/local/agent/pyenv/bin/python3
 import json
+import os
 import subprocess
 import sys
 
@@ -26,19 +27,36 @@ def run_api(action: str, payload: dict | None = None, quiet: bool = False) -> di
         raise RuntimeError(f"{action} failed with exit code {res.returncode}")
     return json.loads(out) if out else {}
 
+def is_leader_node(rdb, local_node_id: str) -> bool:
+    leader_node_id = rdb.hget("cluster/environment", "NODE_ID") or ""
+    if leader_node_id:
+        return bool(local_node_id) and local_node_id == leader_node_id
+    return subprocess.run(["systemctl", "is-active", "--quiet", "cluster.service"]).returncode == 0
+
 def main() -> int:
     rdb = agent.redis_connect()
-    nodes = sorted(
-        int(k.split("/")[1])
-        for k in rdb.scan_iter("node/*/environment")
-        if k.split("/")[1].isdigit()
-    )
+    local_node_id = os.environ.get("NODE_ID", "")
+    is_leader = is_leader_node(rdb, local_node_id)
+    requested_scope = os.environ.get("NS8_UPDATE_SCOPE", "all_nodes" if is_leader else "local_node")
+
+    effective_scope = "all_nodes" if (requested_scope == "all_nodes" and is_leader) else "local_node"
+    if requested_scope == "all_nodes" and not is_leader:
+        print(f"Node {local_node_id or 'unknown'} is not cluster leader; downgrading scope to local_node")
+
+    if effective_scope == "all_nodes":
+        nodes = sorted(
+            int(k.split("/")[1])
+            for k in rdb.scan_iter("node/*/environment")
+            if k.split("/")[1].isdigit()
+        )
+    else:
+        nodes = [int(local_node_id)] if local_node_id.isdigit() else []
 
     if nodes:
-        print(f"Updating NS8 core on nodes: {nodes}")
+        print(f"Updating NS8 core on nodes ({effective_scope}): {nodes}")
         run_api("update-core", {"nodes": nodes})
     else:
-        print("No cluster nodes found in Redis; skipping update-core")
+        print("No target nodes found; skipping update-core")
 
     installed = run_api("list-installed-modules", quiet=True)
     other_instances = []
@@ -48,7 +66,10 @@ def main() -> int:
         for inst in instances:
             inst_id = inst.get("id", "")
             mod_name = inst.get("module", "")
+            inst_node = str(inst.get("node", ""))
             if not inst_id:
+                continue
+            if effective_scope == "local_node" and inst_node != local_node_id:
                 continue
             if mod_name == "autoupdater":
                 self_instances.append(inst_id)
@@ -56,11 +77,11 @@ def main() -> int:
                 other_instances.append(inst_id)
 
     if other_instances:
-        print(f"Updating module instances: {other_instances}")
+        print(f"Updating module instances ({effective_scope}): {other_instances}")
         run_api("update-modules", {"instances": other_instances})
 
     if self_instances:
-        print(f"Updating autoupdater instances last: {self_instances}")
+        print(f"Updating autoupdater instances last ({effective_scope}): {self_instances}")
         run_api("update-modules", {"instances": self_instances})
 
     return 0

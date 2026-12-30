@@ -4,6 +4,7 @@ import os
 import sys
 import agent
 from autoupdater import get_os_update_backend
+from autoupdater_helpers import get_cluster_role, is_leader_managing_cluster
 
 rdb = agent.redis_connect(use_replica=True)
 
@@ -11,11 +12,21 @@ notify_email = os.environ.get("NOTIFY_EMAIL")
 if notify_email is None:
     notify_email = rdb.hget("user/admin", "email") or ""
 
+is_leader, leader_node_id = get_cluster_role(rdb)
+default_scope = "all_nodes" if is_leader else "local_node"
+saved_scope = os.environ.get("NS8_UPDATE_SCOPE", default_scope)
+if not is_leader and saved_scope == "all_nodes":
+    saved_scope = "local_node"
+
 config = {
     "mail_module": os.environ.get("MAIL_MODULE", "smarthost"),
     "notify_email": notify_email,
     "os_updates": os.environ.get("OS_UPDATES", "True") == "True",
     "ns8_updates": os.environ.get("NS8_UPDATES", "False") == "True",
+    "ns8_update_scope": saved_scope,
+    "is_leader": is_leader,
+    "leader_node_id": leader_node_id,
+    "leader_manages_cluster": (not is_leader) and is_leader_managing_cluster(rdb, leader_node_id),
     "schedule_time": os.environ.get("SCHEDULE_TIME", "01:00"),
     "random_delay": os.environ.get("RANDOM_DELAY", "10m"),
     "update_mode": os.environ.get("UPDATE_MODE", "download"),
