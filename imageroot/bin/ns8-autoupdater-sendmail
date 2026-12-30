@@ -4,7 +4,6 @@ import smtplib
 import ssl
 import sys
 from email.message import EmailMessage
-import agent
 
 subject = sys.argv[1]
 mail_from = sys.argv[2]
@@ -12,7 +11,16 @@ mail_to = sys.argv[3]
 body = sys.stdin.read()
 
 state_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "state")
-env = agent.read_envfile(os.path.join(state_dir, "smtp.env"))
+env_path = os.path.join(state_dir, "smtp.env")
+
+env = {}
+if os.path.exists(env_path):
+    with open(env_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
 
 smtp_host = env.get("SMTP_HOST", "127.0.0.1")
 smtp_port = int(env.get("SMTP_PORT", "25"))
