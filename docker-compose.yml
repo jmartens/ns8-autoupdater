@@ -1,0 +1,23 @@
+services:
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+    privileged: true
+    environment:
+      - COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+      - NODE_OPTIONS=--max-old-space-size=3072
+      - GENERATE_SOURCEMAP=false
+    volumes:
+      - .:/src
+      - yarn-cache:/root/.yarn
+      - podman-storage:/var/lib/containers
+    command: >
+      bash -c "
+        bash build-images.sh &&
+        podman save -o /src/autoupdater.tar ghcr.io/jmartens/autoupdater:latest
+      "
+
+volumes:
+  yarn-cache:
+  podman-storage:
