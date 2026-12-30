@@ -1,5 +1,6 @@
+import os
+import subprocess
 import agent
-
 
 def sync_smtp_env(mail_module: str) -> None:
     rdb = agent.redis_connect(use_replica=True)
@@ -26,3 +27,31 @@ def sync_smtp_env(mail_module: str) -> None:
             smtp_env["SMTP_PORT"] = str(srv["port"])
 
     agent.write_envfile("smtp.env", smtp_env)
+
+def get_cluster_role(rdb, local_node_id: str | None = None) -> tuple[bool, str]:
+    """Return (is_leader, leader_node_id) safely across leader promotions."""
+    if local_node_id is None:
+        local_node_id = os.environ.get("NODE_ID", "")
+
+    leader_node_id = rdb.hget("cluster/environment", "NODE_ID") or ""
+    if leader_node_id:
+        return (bool(local_node_id) and local_node_id == leader_node_id, leader_node_id)
+
+    is_cluster_active = (
+        subprocess.run(["systemctl", "is-active", "--quiet", "cluster.service"]).returncode == 0
+    )
+    return (is_cluster_active, local_node_id if is_cluster_active else "")
+
+def is_leader_managing_cluster(rdb, leader_node_id: str) -> bool:
+    """Return True if an autoupdater instance on the active leader manages all_nodes."""
+    if not leader_node_id:
+        return False
+    for key in rdb.scan_iter("module/autoupdater*/environment"):
+        env = rdb.hgetall(key)
+        if (
+            env.get("NODE_ID") == leader_node_id
+            and env.get("NS8_UPDATES") == "True"
+            and env.get("NS8_UPDATE_SCOPE", "all_nodes") == "all_nodes"
+        ):
+            return True
+    return False

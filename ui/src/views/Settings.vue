@@ -115,6 +115,42 @@
                 }}</template>
               </NsToggle>
 
+              <div v-if="ns8Updates" class="mg-bottom">
+                <label class="bx--label">
+                  {{ $t("settings.ns8_update_scope_label") }}
+                </label>
+                <cv-radio-group :vertical="true">
+                  <cv-radio-button
+                    v-model="ns8UpdateScope"
+                    name="ns8UpdateScope"
+                    value="all_nodes"
+                    :label="$t('settings.ns8_update_scope_all_nodes')"
+                    :disabled="!isLeader || loading.configureModule"
+                  />
+                  <cv-radio-button
+                    v-model="ns8UpdateScope"
+                    name="ns8UpdateScope"
+                    value="local_node"
+                    :label="$t('settings.ns8_update_scope_local_node')"
+                    :disabled="loading.configureModule"
+                  />
+                </cv-radio-group>
+              </div>
+
+              <NsInlineNotification
+                v-if="!isLeader"
+                kind="info"
+                :title="$t('settings.ns8_update_scope_worker_title')"
+                :description="
+                  leaderManagesCluster
+                    ? $t('settings.ns8_update_scope_synced_description', {
+                        leader: leaderNodeId,
+                      })
+                    : $t('settings.ns8_update_scope_worker_description')
+                "
+                :showCloseButton="false"
+              />
+
               <NsInlineNotification
                 v-if="ns8Updates"
                 kind="info"
@@ -254,6 +290,10 @@ export default {
       notifyEmail: "",
       osUpdates: true,
       ns8Updates: false,
+      ns8UpdateScope: "all_nodes",
+      isLeader: true,
+      leaderNodeId: "",
+      leaderManagesCluster: false,
       scheduleTime: "01:00",
       randomDelay: "10m",
       updateMode: "download",
@@ -337,6 +377,10 @@ export default {
       this.notifyEmail = config.notify_email || "";
       this.osUpdates = Boolean(config.os_updates);
       this.ns8Updates = Boolean(config.ns8_updates);
+      this.isLeader = config.is_leader !== false;
+      this.leaderNodeId = config.leader_node_id || "";
+      this.leaderManagesCluster = Boolean(config.leader_manages_cluster);
+      this.ns8UpdateScope = config.ns8_update_scope || (this.isLeader ? "all_nodes" : "local_node");
       this.scheduleTime = config.schedule_time || "01:00";
       this.randomDelay = config.random_delay || "10m";
       this.updateMode = config.update_mode || "download";
@@ -385,6 +429,7 @@ export default {
             notify_email: this.notifyEmail,
             os_updates: this.osUpdates,
             ns8_updates: this.ns8Updates,
+            ns8_update_scope: this.ns8UpdateScope,
             schedule_time: this.scheduleTime,
             random_delay: this.randomDelay,
             update_mode: this.updateMode,

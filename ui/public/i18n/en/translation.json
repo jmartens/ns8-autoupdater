@@ -72,7 +72,13 @@
     "section_ns8_updates": "NethServer 8 core & app updates",
     "section_ns8_updates_description": "Automatically updates NethServer 8 core components and installed apps across the cluster.",
     "ns8_updates_info_title": "Automatic installation across cluster",
-    "ns8_updates_info_description": "Unlike OS updates, NethServer 8 core and app updates do not have a download-only mode and are installed immediately during the scheduled window."
+    "ns8_updates_info_description": "Unlike OS updates, NethServer 8 core and app updates do not have a download-only mode and are installed immediately during the scheduled window.",
+    "ns8_update_scope_label": "Update scope",
+    "ns8_update_scope_all_nodes": "All cluster nodes at once (Leader node only)",
+    "ns8_update_scope_local_node": "This node only (Individual per node)",
+    "ns8_update_scope_worker_title": "Worker node detected",
+    "ns8_update_scope_worker_description": "Cluster-wide updates can only be configured from the active leader node. This instance updates only its own node.",
+    "ns8_update_scope_synced_description": "Cluster-wide updates are already enabled on the active leader node (Node {leader}). Enable this toggle only if you also want per-node updates on its own schedule."
   },
   "error": {
     "generic_error": "Something went wrong",

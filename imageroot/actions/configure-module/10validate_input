@@ -19,6 +19,7 @@ SCHEMA = {
         "notify_email": {"type": "string"},
         "os_updates": {"type": "boolean"},
         "ns8_updates": {"type": "boolean"},
+        "ns8_update_scope": {"type": "string", "enum": ["all_nodes", "local_node"]},
         "schedule_time": {"type": "string", "pattern": r"^([01]\d|2[0-3]):[0-5]\d$"},
         "random_delay": {"type": "string", "pattern": r"^\d+[smh]$"},
         "update_mode": {"type": "string", "enum": ["download", "apply", "reboot"]},
