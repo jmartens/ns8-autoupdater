@@ -15,9 +15,8 @@ class DnfAutomaticBackend(OsUpdateBackend):
         )
 
     def ensure_installed(self) -> None:
-        # Implemented in Issue #9
         if not self.is_installed():
-            raise RuntimeError("dnf-automatic package is not installed")
+            subprocess.run(["dnf", "install", "-y", "dnf-automatic"], check=True)
 
     def apply_config(
         self, update_mode: str, notify_email: str, sendmail_bin: str
