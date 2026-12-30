@@ -4,12 +4,28 @@
     "disabled": "Disabled"
   },
   "status": {
-    "title": "Status"
+    "title": "Status",
+    "app_instance": "App instance",
+    "installation_node": "Installation node",
+    "services": "Services",
+    "no_services": "No services",
+    "app_images": "App images",
+    "no_images": "No images",
+    "app_volumes": "App volumes",
+    "no_volumes": "No volumes"
   },
   "about": {
-    "title": "About"
+    "title": "About",
+    "version": "Version",
+    "source_code": "Source code",
+    "authors": "Authors",
+    "documentation": "Documentation",
+    "bug_tracker": "Bug tracker",
+    "license": "License"
   },
   "action": {
+    "get-status": "Get status",
+    "get-name": "Get name",
     "get-configuration": "Get configuration",
     "configure-module": "Configure Auto Updater"
   },
@@ -40,6 +56,11 @@
     "invalid_random_delay": "Enter a valid duration (e.g. 30s, 10m, 1h)."
   },
   "error": {
-    "generic_error": "Something went wrong"
+    "generic_error": "Something went wrong",
+    "401": "Invalid authentication",
+    "403": "Operation not authorized",
+    "404": "Resource not found",
+    "cannot_retrieve_installed_modules": "Cannot retrieve installed modules",
+    "cannot_retrieve_module_info": "Cannot retrieve module info"
   }
 }
