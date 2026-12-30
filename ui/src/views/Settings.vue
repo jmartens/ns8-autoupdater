@@ -174,6 +174,10 @@ export default {
   },
   data() {
     return {
+      q: {
+        page: "settings",
+      },
+      urlCheckInterval: null,
       mailModule: "smarthost",
       availableMailModules: [],
       notifyEmail: "",
@@ -202,11 +206,11 @@ export default {
   beforeRouteEnter(to, from, next) {
     next((vm) => {
       vm.watchQueryData(vm);
-      vm.urlParamsToDataForCurrentRoute(vm);
+      vm.urlCheckInterval = vm.initUrlBindingForApp(vm, vm.q.page);
     });
   },
-  beforeRouteUpdate(to, from, next) {
-    this.urlParamsToDataForCurrentRoute(this);
+  beforeRouteLeave(to, from, next) {
+    clearInterval(this.urlCheckInterval);
     next();
   },
   created() {
