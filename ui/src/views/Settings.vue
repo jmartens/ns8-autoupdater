@@ -53,8 +53,12 @@
                 :form-item="true"
                 :disabled="loading.configureModule"
               >
-                <template slot="text-left">{{ $t("common.disabled") }}</template>
-                <template slot="text-right">{{ $t("common.enabled") }}</template>
+                <template slot="text-left">{{
+                  $t("common.disabled")
+                }}</template>
+                <template slot="text-right">{{
+                  $t("common.enabled")
+                }}</template>
               </NsToggle>
 
               <div v-if="osUpdates" class="mg-bottom">
@@ -103,8 +107,12 @@
                 :form-item="true"
                 :disabled="loading.configureModule"
               >
-                <template slot="text-left">{{ $t("common.disabled") }}</template>
-                <template slot="text-right">{{ $t("common.enabled") }}</template>
+                <template slot="text-left">{{
+                  $t("common.disabled")
+                }}</template>
+                <template slot="text-right">{{
+                  $t("common.enabled")
+                }}</template>
               </NsToggle>
 
               <NsInlineNotification
@@ -178,7 +186,11 @@
                 type="button"
                 :icon="Email20"
                 :loading="loading.sendTestMail"
-                :disabled="!notifyEmail || loading.configureModule || loading.sendTestMail"
+                :disabled="
+                  !notifyEmail ||
+                  loading.configureModule ||
+                  loading.sendTestMail
+                "
                 @click="sendTestMail"
               >
                 {{ $t("settings.send_test_mail") }}
@@ -249,7 +261,7 @@ export default {
       loading: {
         getConfiguration: false,
         configureModule: false,
-		sendTestMail: false,
+        sendTestMail: false,
       },
       error: {
         getConfiguration: "",
@@ -405,7 +417,7 @@ export default {
       this.loading.sendTestMail = true;
       const taskAction = "send-test-mail";
       const eventId = this.getUuid();
-   
+
       this.core.$root.$once(
         `${taskAction}-aborted-${eventId}`,
         this.sendTestMailAborted
@@ -414,7 +426,7 @@ export default {
         `${taskAction}-completed-${eventId}`,
         this.sendTestMailCompleted
       );
-   
+
       const res = await to(
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
