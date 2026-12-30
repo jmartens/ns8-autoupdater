@@ -1,7 +1,3 @@
-<!--
-  Copyright (C) 2023 Nethesis S.r.l.
-  SPDX-License-Identifier: GPL-3.0-or-later
--->
 <template>
   <cv-grid fullWidth>
     <cv-row>
@@ -9,6 +5,18 @@
         <h2>{{ $t("settings.title") }}</h2>
       </cv-column>
     </cv-row>
+
+    <cv-row v-if="rebootRequired">
+      <cv-column>
+        <NsInlineNotification
+          kind="warning"
+          :title="$t('settings.reboot_required_title')"
+          :description="$t('settings.reboot_required_description')"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
+
     <cv-row v-if="error.getConfiguration">
       <cv-column>
         <NsInlineNotification
@@ -19,36 +27,121 @@
         />
       </cv-column>
     </cv-row>
+
     <cv-row>
       <cv-column>
         <cv-tile light>
-          <cv-form @submit.prevent="configureModule">
-            <!-- TODO remove test field and code configuration fields -->
-            <cv-text-input
-              :label="$t('settings.test_field')"
-              v-model="testField"
-              :placeholder="$t('settings.test_field')"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              :invalid-message="error.testField"
-              ref="testField"
-            ></cv-text-input>
-            <cv-row v-if="error.configureModule">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="$t('action.configure-module')"
-                  :description="error.configureModule"
-                  :showCloseButton="false"
+          <cv-skeleton-text
+            v-if="loading.getConfiguration"
+            :paragraph="true"
+            :line-count="8"
+          />
+          <cv-form v-else @submit.prevent="configureModule">
+            <NsComboBox
+              v-model="mailModule"
+              :options="availableMailModules"
+              :label="$t('settings.mail_module_label')"
+              :title="$t('settings.mail_module_title')"
+              :helper-text="$t('settings.mail_module_helper')"
+              :disabled="loading.configureModule"
+              class="mg-bottom"
+            />
+
+            <NsTextInput
+              v-model.trim="notifyEmail"
+              :label="$t('settings.notify_email_label')"
+              :placeholder="$t('settings.notify_email_placeholder')"
+              :helper-text="$t('settings.notify_email_helper')"
+              :invalid-message="error.notify_email"
+              :disabled="loading.configureModule"
+              type="email"
+            />
+
+            <NsToggle
+              v-model="osUpdates"
+              value="osUpdates"
+              :label="$t('settings.os_updates_label')"
+              :form-item="true"
+              :disabled="loading.configureModule"
+            >
+              <template slot="text-left">{{ $t("common.disabled") }}</template>
+              <template slot="text-right">{{ $t("common.enabled") }}</template>
+            </NsToggle>
+
+            <NsToggle
+              v-model="ns8Updates"
+              value="ns8Updates"
+              :label="$t('settings.ns8_updates_label')"
+              :form-item="true"
+              :disabled="loading.configureModule"
+            >
+              <template slot="text-left">{{ $t("common.disabled") }}</template>
+              <template slot="text-right">{{ $t("common.enabled") }}</template>
+            </NsToggle>
+
+            <NsTextInput
+              v-model.trim="scheduleTime"
+              :label="$t('settings.schedule_time_label')"
+              :placeholder="'01:00'"
+              :helper-text="$t('settings.schedule_time_helper')"
+              :invalid-message="error.schedule_time"
+              :disabled="loading.configureModule"
+            />
+
+            <NsTextInput
+              v-model.trim="randomDelay"
+              :label="$t('settings.random_delay_label')"
+              :placeholder="'10m'"
+              :helper-text="$t('settings.random_delay_helper')"
+              :invalid-message="error.random_delay"
+              :disabled="loading.configureModule"
+            />
+
+            <div v-if="osUpdates" class="mg-bottom">
+              <label class="bx--label">
+                {{ $t("settings.update_mode_label") }}
+              </label>
+              <cv-radio-group :vertical="true">
+                <cv-radio-button
+                  v-model="updateMode"
+                  name="updateMode"
+                  value="download"
+                  :label="$t('settings.update_mode_download')"
+                  :disabled="loading.configureModule"
                 />
-              </cv-column>
-            </cv-row>
+                <cv-radio-button
+                  v-model="updateMode"
+                  name="updateMode"
+                  value="apply"
+                  :label="$t('settings.update_mode_apply')"
+                  :disabled="loading.configureModule"
+                />
+                <cv-radio-button
+                  v-model="updateMode"
+                  name="updateMode"
+                  value="reboot"
+                  :label="$t('settings.update_mode_reboot')"
+                  :disabled="loading.configureModule"
+                />
+              </cv-radio-group>
+            </div>
+
+            <NsInlineNotification
+              v-if="error.configureModule"
+              kind="error"
+              :title="$t('action.configure-module')"
+              :description="error.configureModule"
+              :showCloseButton="false"
+            />
+
             <NsButton
               kind="primary"
               :icon="Save20"
               :loading="loading.configureModule"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              >{{ $t("settings.save") }}</NsButton
+              :disabled="loading.configureModule"
             >
+              {{ $t("settings.save") }}
+            </NsButton>
           </cv-form>
         </cv-tile>
       </cv-column>
@@ -81,11 +174,15 @@ export default {
   },
   data() {
     return {
-      q: {
-        page: "settings",
-      },
-      urlCheckInterval: null,
-      testField: "", // TODO remove
+      mailModule: "smarthost",
+      availableMailModules: [],
+      notifyEmail: "",
+      osUpdates: true,
+      ns8Updates: false,
+      scheduleTime: "01:00",
+      randomDelay: "10m",
+      updateMode: "download",
+      rebootRequired: false,
       loading: {
         getConfiguration: false,
         configureModule: false,
@@ -93,8 +190,9 @@ export default {
       error: {
         getConfiguration: "",
         configureModule: "",
-        testField: "", // TODO remove
-        // TODO add all validation error fields
+        notify_email: "",
+        schedule_time: "",
+        random_delay: "",
       },
     };
   },
@@ -104,11 +202,11 @@ export default {
   beforeRouteEnter(to, from, next) {
     next((vm) => {
       vm.watchQueryData(vm);
-      vm.urlCheckInterval = vm.initUrlBindingForApp(vm, vm.q.page);
+      vm.urlParamsToDataForCurrentRoute(vm);
     });
   },
-  beforeRouteLeave(to, from, next) {
-    clearInterval(this.urlCheckInterval);
+  beforeRouteUpdate(to, from, next) {
+    this.urlParamsToDataForCurrentRoute(this);
     next();
   },
   created() {
@@ -121,13 +219,10 @@ export default {
       const taskAction = "get-configuration";
       const eventId = this.getUuid();
 
-      // register to task error
       this.core.$root.$once(
         `${taskAction}-aborted-${eventId}`,
         this.getConfigurationAborted
       );
-
-      // register to task completion
       this.core.$root.$once(
         `${taskAction}-completed-${eventId}`,
         this.getConfigurationCompleted
@@ -144,69 +239,52 @@ export default {
         })
       );
       const err = res[0];
-
       if (err) {
-        console.error(`error creating task ${taskAction}`, err);
         this.error.getConfiguration = this.getErrorMessage(err);
         this.loading.getConfiguration = false;
-        return;
       }
     },
-    getConfigurationAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
+    getConfigurationAborted() {
       this.error.getConfiguration = this.$t("error.generic_error");
       this.loading.getConfiguration = false;
     },
     getConfigurationCompleted(taskContext, taskResult) {
-      this.loading.getConfiguration = false;
       const config = taskResult.output;
-
-      // TODO set configuration fields
-      // ...
-
-      // TODO remove
-      console.log("config", config);
-
-      // TODO focus first configuration field
-      this.focusElement("testField");
+      this.mailModule = config.mail_module || "smarthost";
+      this.availableMailModules = (config.available_mail_modules || []).map(
+        (m) => ({
+          name: m.value,
+          label: m.label,
+          value: m.value,
+        })
+      );
+      this.notifyEmail = config.notify_email || "";
+      this.osUpdates = Boolean(config.os_updates);
+      this.ns8Updates = Boolean(config.ns8_updates);
+      this.scheduleTime = config.schedule_time || "01:00";
+      this.randomDelay = config.random_delay || "10m";
+      this.updateMode = config.update_mode || "download";
+      this.rebootRequired = Boolean(config.reboot_required);
+      this.loading.getConfiguration = false;
     },
     validateConfigureModule() {
       this.clearErrors(this);
       let isValidationOk = true;
 
-      // TODO remove testField and validate configuration fields
-      if (!this.testField) {
-        // test field cannot be empty
-        this.error.testField = this.$t("common.required");
-
-        if (isValidationOk) {
-          this.focusElement("testField");
-          isValidationOk = false;
-        }
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(this.scheduleTime)) {
+        this.error.schedule_time = this.$t("settings.invalid_schedule_time");
+        isValidationOk = false;
       }
+
+      if (!/^\d+[smh]$/.test(this.randomDelay)) {
+        this.error.random_delay = this.$t("settings.invalid_random_delay");
+        isValidationOk = false;
+      }
+
       return isValidationOk;
     },
-    configureModuleValidationFailed(validationErrors) {
-      this.loading.configureModule = false;
-      let focusAlreadySet = false;
-
-      for (const validationError of validationErrors) {
-        const field = validationError.field;
-
-        if (field !== "(root)") {
-          // set i18n error message
-          this.error[field] = this.$t("settings." + validationError.error);
-
-          if (!focusAlreadySet) {
-            this.focusElement(field);
-            focusAlreadySet = true;
-          }
-        }
-      }
-    },
     async configureModule() {
-      const isValidationOk = this.validateConfigureModule();
-      if (!isValidationOk) {
+      if (!this.validateConfigureModule()) {
         return;
       }
 
@@ -214,19 +292,10 @@ export default {
       const taskAction = "configure-module";
       const eventId = this.getUuid();
 
-      // register to task error
       this.core.$root.$once(
         `${taskAction}-aborted-${eventId}`,
         this.configureModuleAborted
       );
-
-      // register to task validation
-      this.core.$root.$once(
-        `${taskAction}-validation-failed-${eventId}`,
-        this.configureModuleValidationFailed
-      );
-
-      // register to task completion
       this.core.$root.$once(
         `${taskAction}-completed-${eventId}`,
         this.configureModuleCompleted
@@ -236,35 +305,35 @@ export default {
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
           data: {
-            // TODO configuration fields
+            mail_module: this.mailModule,
+            notify_email: this.notifyEmail,
+            os_updates: this.osUpdates,
+            ns8_updates: this.ns8Updates,
+            schedule_time: this.scheduleTime,
+            random_delay: this.randomDelay,
+            update_mode: this.updateMode,
           },
           extra: {
-            title: this.$t("settings.configure_instance", {
+            title: this.$t("settings.instance_configuration", {
               instance: this.instanceName,
             }),
-            description: this.$t("common.processing"),
+            description: this.$t("settings.configuring"),
             eventId,
           },
         })
       );
       const err = res[0];
-
       if (err) {
-        console.error(`error creating task ${taskAction}`, err);
         this.error.configureModule = this.getErrorMessage(err);
         this.loading.configureModule = false;
-        return;
       }
     },
-    configureModuleAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
+    configureModuleAborted() {
       this.error.configureModule = this.$t("error.generic_error");
       this.loading.configureModule = false;
     },
     configureModuleCompleted() {
       this.loading.configureModule = false;
-
-      // reload configuration
       this.getConfiguration();
     },
   },
@@ -273,4 +342,7 @@ export default {
 
 <style scoped lang="scss">
 @import "../styles/carbon-utils";
+.mg-bottom {
+  margin-bottom: $spacing-05;
+}
 </style>

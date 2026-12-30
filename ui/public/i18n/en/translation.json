@@ -1,57 +1,39 @@
 {
-    "common": {
-        "required": "Required",
-        "work_in_progress": "Work in progress",
-        "processing": "Processing..."
-    },
-    "status": {
-        "title": "Status",
-        "app_instance": "Application instance",
-        "services": "Service | Services",
-        "app_images": "Application image | Application images",
-        "app_volumes": "Application volume | Application volumes",
-        "installation_node": "Installation node",
-        "node": "Node",
-        "name": "Name",
-        "size": "Size",
-        "created": "Created",
-        "mount": "Mount",
-        "no_services": "No services",
-        "no_images": "No images",
-        "no_volumes": "No volumes"
-    },
-    "settings": {
-        "title": "Settings",
-        "configure_instance": "Configure {instance}",
-        "save": "Save",
-        "test_field": "Test field"
-    },
-    "about": {
-        "title": "About"
-    },
-    "task": {
-        "cannot_create_task": "Cannot create task {action}"
-    },
-    "action": {
-        "get-status": "Get status",
-        "get-configuration": "Get configuration",
-        "configure-module": "Configure module",
-        "get-module-info": "Get module info",
-        "get-name": "Get name",
-        "list-backup-repositories": "List backup repositories",
-        "list-backups": "List backups",
-        "list-installed-modules": "List installed modules"
-    },
-    "error": {
-        "error": "Error",
-        "generic_error": "Something went wrong",
-        "validation_error": "Validation error",
-        "network_error": "Network error",
-        "network_timeout": "Network timeout",
-        "401": "Invalid authentication",
-        "403": "Operation not authorized",
-        "404": "Resource not found",
-        "cannot_retrieve_module_info": "Cannot retrieve module info",
-        "cannot_retrieve_installed_modules": "Cannot retrieve installed modules"
-    }
+  "common": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "action": {
+    "get-configuration": "Get configuration",
+    "configure-module": "Configure Auto Updater"
+  },
+  "settings": {
+    "title": "Settings",
+    "instance_configuration": "Configure {instance}",
+    "configuring": "Configuring Auto Updater",
+    "save": "Save",
+    "reboot_required_title": "Node reboot required",
+    "reboot_required_description": "Kernel or core system updates have been installed and require a reboot to take effect.",
+    "mail_module_title": "Mail server",
+    "mail_module_label": "Select mail server",
+    "mail_module_helper": "Choose a cluster Mail module or the default Cluster Smarthost to deliver update reports.",
+    "notify_email_label": "Notification email address",
+    "notify_email_placeholder": "admin@example.com",
+    "notify_email_helper": "Leave empty to disable email notifications.",
+    "os_updates_label": "OS RPM updates (dnf-automatic)",
+    "ns8_updates_label": "NethServer 8 core & app updates",
+    "schedule_time_label": "Daily schedule time (HH:MM)",
+    "schedule_time_helper": "24-hour time when daily update checks run (e.g. 01:00).",
+    "random_delay_label": "Randomized delay",
+    "random_delay_helper": "Maximum random delay before starting updates (e.g. 10m, 30m, 1h).",
+    "update_mode_label": "OS update action",
+    "update_mode_download": "Download updates only & notify (no automatic install)",
+    "update_mode_apply": "Download & install updates (no automatic reboot)",
+    "update_mode_reboot": "Download, install & reboot when needed (kernel/core updates)",
+    "invalid_schedule_time": "Enter a valid 24-hour time in HH:MM format (00:00 to 23:59).",
+    "invalid_random_delay": "Enter a valid duration (e.g. 30s, 10m, 1h)."
+  },
+  "error": {
+    "generic_error": "Something went wrong"
+  }
 }
