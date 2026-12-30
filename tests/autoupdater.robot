@@ -127,7 +127,7 @@ Run Task
         ${stdout}    ${stderr}    ${rc} =    Execute Command    api-cli run ${action} --data '${data}'    return_rc=True    return_stdout=True    return_stderr=True
     END
     Should Be Equal As Integers    ${rc}    0    msg=${stderr}
-    ${parsed} =    Evaluate    json.loads('''${stdout}''') if '''${stdout}'''.strip() else {}    modules=json
+    ${parsed} =    Evaluate    json.loads($stdout) if $stdout.strip() else {}    modules=json
     RETURN    ${parsed}
 
 Setup Suite
