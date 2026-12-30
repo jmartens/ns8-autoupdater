@@ -1,3 +1,4 @@
+import sys
 import os
 import subprocess
 from .base import OsUpdateBackend
@@ -18,10 +19,11 @@ class AptUnattendedBackend(OsUpdateBackend):
     def ensure_installed(self) -> None:
         if not self.is_installed():
             env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive"}
-            subprocess.run(["apt-get", "update", "-qq"], env=env, check=True)
+            subprocess.run(["apt-get", "update", "-qq"], env=env, stdout=sys.stderr, check=True)
             subprocess.run(
                 ["apt-get", "install", "-y", "-qq", "unattended-upgrades"],
                 env=env,
+                stdout=sys.stderr,
                 check=True,
             )
 

@@ -1,3 +1,4 @@
+import sys
 import configparser
 import platform
 import subprocess
@@ -16,7 +17,7 @@ class DnfAutomaticBackend(OsUpdateBackend):
 
     def ensure_installed(self) -> None:
         if not self.is_installed():
-            subprocess.run(["dnf", "install", "-y", "dnf-automatic"], check=True)
+            subprocess.run(["dnf", "install", "-y", "dnf-automatic"], stdout=sys.stderr, check=True)
 
     def apply_config(
         self, update_mode: str, notify_email: str, sendmail_bin: str
