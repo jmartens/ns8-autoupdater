@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 install -m 0755 ../bin/ns8-autoupdater-core-run /usr/local/bin/ns8-autoupdater-core-run
-install -m 0644 ../systemd/system/ns8-autoupdater-core.service /etc/systemd/system/
+sed "s/__MODULE_ID__/${MODULE_ID}/g" ../systemd/system/ns8-autoupdater-core.service > /etc/systemd/system/ns8-autoupdater-core.service
+chmod 0644 /etc/systemd/system/ns8-autoupdater-core.service
 install -m 0644 ../systemd/system/ns8-autoupdater-core.timer /etc/systemd/system/
 systemctl daemon-reload

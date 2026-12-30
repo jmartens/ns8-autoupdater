@@ -5,4 +5,5 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+SyslogIdentifier=__MODULE_ID__
 ExecStart=/usr/local/bin/ns8-autoupdater-core-run
