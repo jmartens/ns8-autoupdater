@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 systemctl disable --now ns8-autoupdater-core.timer 2>/dev/null || true
-rm -f /etc/systemd/system/ns8-autoupdater-core.service /etc/systemd/system/ns8-autoupdater-core.timer
-rm -rf /etc/systemd/system/ns8-autoupdater-core.timer.d
+systemctl disable --now dnf-automatic.timer 2>/dev/null || true
+systemctl disable --now apt-daily-upgrade.timer 2>/dev/null || true
+
+rm -f /etc/systemd/system/ns8-autoupdater-core.service \
+      /etc/systemd/system/ns8-autoupdater-core.timer \
+      /usr/local/bin/ns8-autoupdater-core-run
+
+rm -rf /etc/systemd/system/ns8-autoupdater-core.timer.d \
+       /etc/systemd/system/dnf-automatic.timer.d \
+       /etc/systemd/system/dnf-automatic.service.d \
+       /etc/systemd/system/apt-daily-upgrade.timer.d \
+       /etc/systemd/system/apt-daily-upgrade.service.d
+
 systemctl daemon-reload

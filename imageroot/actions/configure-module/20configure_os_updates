@@ -23,6 +23,7 @@ sync_smtp_env(mail_module)
 
 backend = get_os_update_backend()
 sendmail_bin = os.path.abspath("../bin/ns8-autoupdater-sendmail")
+module_id = os.environ.get("MODULE_ID", "autoupdater")
 
 if data["os_updates"]:
     backend.ensure_installed()
@@ -32,4 +33,5 @@ backend.configure_timer(
     schedule_time=data["schedule_time"],
     random_delay=data["random_delay"],
     enabled=data["os_updates"],
+    module_id=module_id,
 )

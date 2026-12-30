@@ -113,6 +113,16 @@ Configure autoupdater in apply and reboot mode
     ${ns8_timer_active} =    Execute Command    systemctl is-active ns8-autoupdater-core.timer
     Should Be Equal As Strings    ${ns8_timer_active}    active
 
+    ${core_svc} =    Execute Command    cat /etc/systemd/system/ns8-autoupdater-core.service
+    Should Contain    ${core_svc}    SyslogIdentifier=${MODULE_ID}
+
+    IF    ${IS_DEBIAN}
+        ${os_svc_override} =    Execute Command    cat /etc/systemd/system/apt-daily-upgrade.service.d/override.conf
+    ELSE
+        ${os_svc_override} =    Execute Command    cat /etc/systemd/system/dnf-automatic.service.d/override.conf
+    END
+    Should Contain    ${os_svc_override}    SyslogIdentifier=${MODULE_ID}
+
     ${status} =    Run task    module/${MODULE_ID}    get-status    {}
     Should Be Equal    ${status['timers']['os_updates']['installed']}    ${True}
     Should Be Equal    ${status['timers']['os_updates']['active']}    ${True}
