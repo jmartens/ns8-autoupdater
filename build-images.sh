@@ -42,7 +42,9 @@ buildah add "${container}" ui/dist /ui
 buildah config --entrypoint=/ \
     --label="org.nethserver.authorizations=traefik@node:routeadm" \
     --label="org.nethserver.tcp-ports-demand=1" \
-    --label="org.nethserver.rootfull=0" \
+    --label="org.nethserver.rootfull=1" \
+    --label="org.nethserver.max-per-node=1" \
+    --label="org.nethserver.images=" \
     --label="org.nethserver.images=docker.io/jmalloc/echo-server:latest" \
     "${container}"
 # Commit the image
