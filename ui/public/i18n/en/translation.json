@@ -3,6 +3,12 @@
     "enabled": "Enabled",
     "disabled": "Disabled"
   },
+  "status": {
+    "title": "Status"
+  },
+  "about": {
+    "title": "About"
+  },
   "action": {
     "get-configuration": "Get configuration",
     "configure-module": "Configure Auto Updater"
