@@ -134,14 +134,26 @@
               :showCloseButton="false"
             />
 
-            <NsButton
-              kind="primary"
-              :icon="Save20"
-              :loading="loading.configureModule"
-              :disabled="loading.configureModule"
-            >
-              {{ $t("settings.save") }}
-            </NsButton>
+            <div class="button-group">
+              <NsButton
+                kind="primary"
+                :icon="Save20"
+                :loading="loading.configureModule"
+                :disabled="loading.configureModule || loading.sendTestMail"
+              >
+                {{ $t("settings.save") }}
+              </NsButton>
+              <NsButton
+                kind="secondary"
+                type="button"
+                :icon="Email20"
+                :loading="loading.sendTestMail"
+                :disabled="!notifyEmail || loading.configureModule || loading.sendTestMail"
+                @click="sendTestMail"
+              >
+                {{ $t("settings.send_test_mail") }}
+              </NsButton>
+            </div>
           </cv-form>
         </cv-tile>
       </cv-column>
@@ -190,6 +202,7 @@ export default {
       loading: {
         getConfiguration: false,
         configureModule: false,
+		sendTestMail: false,
       },
       error: {
         getConfiguration: "",
@@ -340,13 +353,63 @@ export default {
       this.loading.configureModule = false;
       this.getConfiguration();
     },
+    async sendTestMail() {
+      this.clearErrors(this);
+      this.loading.sendTestMail = true;
+      const taskAction = "send-test-mail";
+      const eventId = this.getUuid();
+   
+      this.core.$root.$once(
+        `${taskAction}-aborted-${eventId}`,
+        this.sendTestMailAborted
+      );
+      this.core.$root.$once(
+        `${taskAction}-completed-${eventId}`,
+        this.sendTestMailCompleted
+      );
+   
+      const res = await to(
+        this.createModuleTaskForApp(this.instanceName, {
+          action: taskAction,
+          data: {
+            mail_module: this.mailModule,
+            notify_email: this.notifyEmail,
+          },
+          extra: {
+            title: this.$t("settings.sending_test_mail"),
+            description: this.$t("settings.sending_test_mail"),
+            eventId,
+          },
+        })
+      );
+      const err = res[0];
+      if (err) {
+        this.error.configureModule = this.getErrorMessage(err);
+        this.loading.sendTestMail = false;
+      }
+    },
+    sendTestMailAborted() {
+      this.error.configureModule = this.$t("error.generic_error");
+      this.loading.sendTestMail = false;
+    },
+    sendTestMailCompleted() {
+      this.loading.sendTestMail = false;
+    },
   },
 };
 </script>
 
 <style scoped lang="scss">
 @import "../styles/carbon-utils";
+
 .mg-bottom {
   margin-bottom: $spacing-05;
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-05;
+  margin-top: $spacing-05;
 }
 </style>

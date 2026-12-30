@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+import json
+import sys
+import jsonschema
+
+SCHEMA = {
+    "type": "object",
+    "required": ["mail_module", "notify_email"],
+    "properties": {
+        "mail_module": {"type": "string", "minLength": 1},
+        "notify_email": {"type": "string", "minLength": 3, "format": "email"},
+    },
+    "additionalProperties": False,
+}
+
+jsonschema.validate(instance=json.load(sys.stdin), schema=SCHEMA)
