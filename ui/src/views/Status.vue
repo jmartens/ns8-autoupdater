@@ -105,149 +105,66 @@
         />
       </cv-column>
     </cv-row>
-    <!-- services -->
-    <cv-row>
-      <cv-column class="page-subtitle">
-        <h4>{{ $tc("status.services", 2) }}</h4>
+    <cv-row v-if="status.timers">
+      <cv-column>
+        <h3 class="mg-bottom">{{ $t("status.timers_title") }}</h3>
       </cv-column>
     </cv-row>
-    <cv-row v-if="!loading.getStatus">
-      <cv-column v-if="!status.services.length">
-        <cv-tile light>
-          <NsEmptyState :title="$t('status.no_services')"> </NsEmptyState>
-        </cv-tile>
-      </cv-column>
-      <cv-column
-        v-else
-        v-for="(service, index) in status.services"
-        :key="index"
-        :md="4"
-        :max="4"
-      >
-        <NsSystemdServiceCard
-          light
-          class="min-height-card"
-          :serviceName="service.name"
-          :active="service.active"
-          :failed="service.failed"
-          :enabled="service.enabled"
-          :icon="Cube32"
-        />
-      </cv-column>
-    </cv-row>
-    <cv-row v-else>
+    <cv-row v-if="status.timers">
       <cv-column :md="4" :max="4">
-        <cv-tile light>
-          <cv-skeleton-text
-            :paragraph="true"
-            :line-count="4"
-          ></cv-skeleton-text>
+        <cv-tile light class="mg-bottom">
+          <h4 class="mg-bottom">{{ $t("status.os_timer_title") }}</h4>
+          <div class="key-value-setting">
+            <span class="label">{{ $t("status.timer_status") }}</span>
+            <span class="value">{{
+              status.timers.os_updates && status.timers.os_updates.active
+                ? $t("status.timer_active")
+                : $t("status.timer_inactive")
+            }}</span>
+          </div>
+          <div class="key-value-setting">
+            <span class="label">{{ $t("status.next_run") }}</span>
+            <span class="value">{{
+              (status.timers.os_updates && status.timers.os_updates.next_run) ||
+              "-"
+            }}</span>
+          </div>
+          <div class="key-value-setting">
+            <span class="label">{{ $t("status.last_run") }}</span>
+            <span class="value">{{
+              (status.timers.os_updates && status.timers.os_updates.last_run) ||
+              "-"
+            }}</span>
+          </div>
         </cv-tile>
       </cv-column>
-    </cv-row>
-    <!-- images -->
-    <cv-row>
-      <cv-column class="page-subtitle">
-        <h4>{{ $tc("status.app_images", 2) }}</h4>
-      </cv-column>
-    </cv-row>
-    <cv-row>
-      <cv-column>
-        <cv-tile light>
-          <div v-if="!loading.getStatus">
-            <NsEmptyState
-              v-if="!status.images.length"
-              :title="$t('status.no_images')"
-            >
-            </NsEmptyState>
-            <cv-structured-list v-else>
-              <template slot="headings">
-                <cv-structured-list-heading>{{
-                  $t("status.name")
-                }}</cv-structured-list-heading>
-                <cv-structured-list-heading>{{
-                  $t("status.size")
-                }}</cv-structured-list-heading>
-                <cv-structured-list-heading>{{
-                  $t("status.created")
-                }}</cv-structured-list-heading>
-              </template>
-              <template slot="items">
-                <cv-structured-list-item
-                  v-for="(image, index) in status.images"
-                  :key="index"
-                >
-                  <cv-structured-list-data class="break-word">{{
-                    image.name
-                  }}</cv-structured-list-data>
-                  <cv-structured-list-data>{{
-                    image.size
-                  }}</cv-structured-list-data>
-                  <cv-structured-list-data class="break-word">{{
-                    image.created
-                  }}</cv-structured-list-data>
-                </cv-structured-list-item>
-              </template>
-            </cv-structured-list>
+      <cv-column :md="4" :max="4">
+        <cv-tile light class="mg-bottom">
+          <h4 class="mg-bottom">{{ $t("status.ns8_timer_title") }}</h4>
+          <div class="key-value-setting">
+            <span class="label">{{ $t("status.timer_status") }}</span>
+            <span class="value">{{
+              status.timers.ns8_updates && status.timers.ns8_updates.active
+                ? $t("status.timer_active")
+                : $t("status.timer_inactive")
+            }}</span>
           </div>
-          <cv-skeleton-text
-            v-else
-            :paragraph="true"
-            :line-count="5"
-          ></cv-skeleton-text>
-        </cv-tile>
-      </cv-column>
-    </cv-row>
-    <!-- volumes -->
-    <cv-row>
-      <cv-column class="page-subtitle">
-        <h4>{{ $tc("status.app_volumes", 2) }}</h4>
-      </cv-column>
-    </cv-row>
-    <cv-row>
-      <cv-column>
-        <cv-tile light>
-          <div v-if="!loading.getStatus">
-            <NsEmptyState
-              v-if="!status.volumes.length"
-              :title="$t('status.no_volumes')"
-            >
-            </NsEmptyState>
-            <cv-structured-list v-else>
-              <template slot="headings">
-                <cv-structured-list-heading>{{
-                  $t("status.name")
-                }}</cv-structured-list-heading>
-                <cv-structured-list-heading>{{
-                  $t("status.mount")
-                }}</cv-structured-list-heading>
-                <cv-structured-list-heading>{{
-                  $t("status.created")
-                }}</cv-structured-list-heading>
-              </template>
-              <template slot="items">
-                <cv-structured-list-item
-                  v-for="(volume, index) in status.volumes"
-                  :key="index"
-                >
-                  <cv-structured-list-data>{{
-                    volume.name
-                  }}</cv-structured-list-data>
-                  <cv-structured-list-data class="break-word">{{
-                    volume.mount
-                  }}</cv-structured-list-data>
-                  <cv-structured-list-data>{{
-                    volume.created
-                  }}</cv-structured-list-data>
-                </cv-structured-list-item>
-              </template>
-            </cv-structured-list>
+          <div class="key-value-setting">
+            <span class="label">{{ $t("status.next_run") }}</span>
+            <span class="value">{{
+              (status.timers.ns8_updates &&
+                status.timers.ns8_updates.next_run) ||
+              "-"
+            }}</span>
           </div>
-          <cv-skeleton-text
-            v-else
-            :paragraph="true"
-            :line-count="5"
-          ></cv-skeleton-text>
+          <div class="key-value-setting">
+            <span class="label">{{ $t("status.last_run") }}</span>
+            <span class="value">{{
+              (status.timers.ns8_updates &&
+                status.timers.ns8_updates.last_run) ||
+              "-"
+            }}</span>
+          </div>
         </cv-tile>
       </cv-column>
     </cv-row>
@@ -512,8 +429,7 @@ export default {
 <style scoped lang="scss">
 @import "../styles/carbon-utils";
 
-.break-word {
-  word-wrap: break-word;
-  max-width: 30vw;
+.mg-bottom {
+  margin-bottom: $spacing-05;
 }
 </style>

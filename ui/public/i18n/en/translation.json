@@ -7,12 +7,16 @@
     "title": "Status",
     "app_instance": "App instance",
     "installation_node": "Installation node",
-    "services": "Services",
-    "no_services": "No services",
-    "app_images": "App images",
-    "no_images": "No images",
-    "app_volumes": "App volumes",
-    "no_volumes": "No volumes"
+    "timers": "Scheduled update timers",
+    "os_timer_title": "OS RPM updates (dnf-automatic)",
+    "ns8_timer_title": "NethServer 8 core and app updates",
+    "timer_status": "Status",
+    "timers_title": "Scheduled update timers",
+    "timer_active": "Active (scheduled)",
+    "timer_inactive": "Inactive (disabled)",
+    "next_run": "Next scheduled run",
+    "last_run": "Last run",
+    "node": "Node"
   },
   "about": {
     "title": "About",
