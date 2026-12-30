@@ -57,7 +57,17 @@
     "update_mode_apply": "Download & install updates (no automatic reboot)",
     "update_mode_reboot": "Download, install & reboot when needed (kernel/core updates)",
     "invalid_schedule_time": "Enter a valid 24-hour time in HH:MM format (00:00 to 23:59).",
-    "invalid_random_delay": "Enter a valid duration (e.g. 30s, 10m, 1h)."
+    "invalid_random_delay": "Enter a valid duration (e.g. 30s, 10m, 1h).",
+    "section_notifications": "Email notifications",
+    "section_notifications_description": "Choose which mail server delivers OS package update reports.",
+    "section_schedule": "Maintenance schedule",
+    "section_schedule_description": "Daily window applied to both OS updates and NethServer 8 updates.",
+    "section_os_updates": "Operating system updates (RPM)",
+    "section_os_updates_description": "Controls Rocky Linux package updates locally on this node via dnf-automatic.",
+    "section_ns8_updates": "NethServer 8 core & app updates",
+    "section_ns8_updates_description": "Automatically updates NethServer 8 core components and installed apps across the cluster.",
+    "ns8_updates_info_title": "Automatic installation across cluster",
+    "ns8_updates_info_description": "Unlike OS updates, NethServer 8 core and app updates do not have a download-only mode and are installed immediately during the scheduled window."
   },
   "error": {
     "generic_error": "Something went wrong",
