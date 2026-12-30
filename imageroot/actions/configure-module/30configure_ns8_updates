@@ -2,8 +2,8 @@
 import json
 import os
 import shutil
-import subprocess
 import sys
+from autoupdater import configure_systemd_timer
 
 data = json.load(sys.stdin)
 
@@ -11,11 +11,9 @@ shutil.copyfile("../bin/ns8-autoupdater-core-run", "/usr/local/bin/ns8-autoupdat
 os.chmod("/usr/local/bin/ns8-autoupdater-core-run", 0o755)
 shutil.copyfile("../systemd/system/ns8-autoupdater-core.service", "/etc/systemd/system/ns8-autoupdater-core.service")
 
-override_dir = "/etc/systemd/system/ns8-autoupdater-core.timer.d"
-os.makedirs(override_dir, exist_ok=True)
-with open(os.path.join(override_dir, "override.conf"), "w", encoding="utf-8") as f:
-    f.write(f"[Timer]\nOnCalendar=\nOnCalendar=*-*-* {data['schedule_time']}\nRandomizedDelaySec={data['random_delay']}\n")
-
-subprocess.run(["systemctl", "daemon-reload"], check=True)
-timer_action = "enable" if data["ns8_updates"] else "disable"
-subprocess.run(["systemctl", timer_action, "--now", "ns8-autoupdater-core.timer"], check=True)
+configure_systemd_timer(
+    unit="ns8-autoupdater-core.timer",
+    schedule_time=data["schedule_time"],
+    random_delay=data["random_delay"],
+    enabled=data["ns8_updates"],
+)

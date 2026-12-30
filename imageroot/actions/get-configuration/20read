@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 import json
 import os
-import subprocess
 import sys
 import agent
+from autoupdater import get_os_update_backend
 
 rdb = agent.redis_connect(use_replica=True)
 
@@ -29,9 +29,8 @@ for key in sorted(rdb.scan_iter("module/mail[1-9]*/srv/tcp/submission")):
 config["available_mail_modules"] = available_mail
 
 try:
-    rc = subprocess.run(["/usr/bin/dnf", "needs-restarting", "-r"], capture_output=True, check=False).returncode
-    config["reboot_required"] = rc != 0
-except FileNotFoundError:
+    config["reboot_required"] = get_os_update_backend().check_reboot_required()
+except RuntimeError:
     config["reboot_required"] = False
 
 json.dump(config, sys.stdout)
