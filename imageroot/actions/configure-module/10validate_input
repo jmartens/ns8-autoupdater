@@ -2,6 +2,7 @@
 import json
 import sys
 import jsonschema
+from autoupdater import SystemUpgradeType
 
 SCHEMA = {
     "type": "object",

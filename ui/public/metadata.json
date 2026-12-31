@@ -1,9 +1,11 @@
 {
   "name": "Auto Updater",
   "description": {
-    "en": "Configure automated operating system (dnf-automatic) and NethServer 8 core/app updates independently per node. Choose between download-only staging, automatic installation, or automatic rebooting when kernel updates require it—complete with custom schedules and email notifications via your cluster mail server or smarthost."
+    "en": "Automated updates for Rocky Linux (dnf-automatic), Debian (unattended-upgrades), and NethServer 8 core/apps—run cluster-wide from the leader node or per node. Supports download-only staging, automatic installation, conditional kernel reboots, custom schedules, and email notifications via smarthost or cluster mail."
   },
-  "categories": ["system_administration"],
+  "categories": [
+    "system_administration"
+  ],
   "authors": [
     {
       "name": "jmartens",

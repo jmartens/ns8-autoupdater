@@ -1,7 +1,7 @@
 import sys
 import os
 import subprocess
-from .base import OsUpdateBackend
+from .base import OsUpdateBackend, SystemUpgradeType
 
 
 class AptUnattendedBackend(OsUpdateBackend):

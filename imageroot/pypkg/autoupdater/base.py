@@ -1,6 +1,11 @@
 import os
 import subprocess
 from abc import ABC, abstractmethod
+from enum import Enum
+
+class SystemUpgradeType(str, Enum):
+    SECURITY = "security"
+    ALL = "all"
 
 def configure_systemd_timer(
     unit: str, schedule_time: str, random_delay: str, enabled: bool
@@ -78,7 +83,11 @@ class OsUpdateBackend(ABC):
 
     @abstractmethod
     def apply_config(
-        self, update_mode: str, notify_email: str, sendmail_bin: str
+        self,
+        update_mode: str,
+        notify_email: str,
+        sendmail_bin: str,
+        upgrade_type: SystemUpgradeType = SystemUpgradeType.SECURITY,
     ) -> None:
         pass
 

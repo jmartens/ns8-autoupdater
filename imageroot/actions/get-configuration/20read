@@ -3,7 +3,7 @@ import json
 import os
 import sys
 import agent
-from autoupdater import get_os_update_backend
+from autoupdater import SystemUpgradeType, get_os_update_backend
 from autoupdater_helpers import get_cluster_role, is_leader_managing_cluster
 
 rdb = agent.redis_connect(use_replica=True)

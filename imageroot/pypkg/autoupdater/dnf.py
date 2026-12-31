@@ -2,7 +2,7 @@ import sys
 import configparser
 import platform
 import subprocess
-from .base import OsUpdateBackend
+from .base import OsUpdateBackend, SystemUpgradeType
 
 
 class DnfAutomaticBackend(OsUpdateBackend):
