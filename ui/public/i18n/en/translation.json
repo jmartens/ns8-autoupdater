@@ -78,7 +78,10 @@
     "ns8_update_scope_local_node": "This node only (Individual per node)",
     "ns8_update_scope_worker_title": "Worker node detected",
     "ns8_update_scope_worker_description": "Cluster-wide updates can only be configured from the active leader node. This instance updates only its own node.",
-    "ns8_update_scope_synced_description": "Cluster-wide updates are already enabled on the active leader node (Node {leader}). Enable this toggle only if you also want per-node updates on its own schedule."
+    "ns8_update_scope_synced_description": "Cluster-wide updates are already enabled on the active leader node (Node {leader}). Enable this toggle only if you also want per-node updates on its own schedule.",
+    "os_upgrade_type_label": "System update type",
+    "os_upgrade_type_security": "Security updates only (Recommended)",
+    "os_upgrade_type_all": "All available package updates"
   },
   "error": {
     "generic_error": "Something went wrong",
