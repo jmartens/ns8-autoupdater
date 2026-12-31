@@ -63,6 +63,28 @@
 
               <div v-if="osUpdates" class="mg-bottom">
                 <label class="bx--label">
+                  {{ $t("settings.os_upgrade_type_label") }}
+                </label>
+                <cv-radio-group :vertical="true">
+                  <cv-radio-button
+                    v-model="osUpgradeType"
+                    name="osUpgradeType"
+                    value="security"
+                    :label="$t('settings.os_upgrade_type_security')"
+                    :disabled="loading.configureModule"
+                  />
+                  <cv-radio-button
+                    v-model="osUpgradeType"
+                    name="osUpgradeType"
+                    value="all"
+                    :label="$t('settings.os_upgrade_type_all')"
+                    :disabled="loading.configureModule"
+                  />
+                </cv-radio-group>
+              </div>
+
+              <div v-if="osUpdates" class="mg-bottom">
+                <label class="bx--label">
                   {{ $t("settings.update_mode_label") }}
                 </label>
                 <cv-radio-group :vertical="true">
@@ -289,6 +311,7 @@ export default {
       availableMailModules: [],
       notifyEmail: "",
       osUpdates: true,
+      osUpgradeType: "security",
       ns8Updates: false,
       ns8UpdateScope: "all_nodes",
       isLeader: true,
@@ -376,6 +399,7 @@ export default {
       );
       this.notifyEmail = config.notify_email || "";
       this.osUpdates = Boolean(config.os_updates);
+      this.osUpgradeType = config.os_upgrade_type || "security";
       this.ns8Updates = Boolean(config.ns8_updates);
       this.isLeader = config.is_leader !== false;
       this.leaderNodeId = config.leader_node_id || "";
@@ -428,6 +452,7 @@ export default {
             mail_module: this.mailModule,
             notify_email: this.notifyEmail,
             os_updates: this.osUpdates,
+            os_upgrade_type: this.osUpgradeType,
             ns8_updates: this.ns8Updates,
             ns8_update_scope: this.ns8UpdateScope,
             schedule_time: this.scheduleTime,
