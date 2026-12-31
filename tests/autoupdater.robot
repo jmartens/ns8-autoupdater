@@ -112,6 +112,27 @@ Configure autoupdater in apply and reboot mode
     Should Be Equal    ${status['timers']['ns8_updates']['installed']}    ${True}
     Should Be Equal    ${status['timers']['ns8_updates']['active']}    ${True}
 
+Take screenshots
+    [Tags]    ui
+    Import Library    Browser
+    New Browser    chromium    headless=True
+    New Context    ignoreHTTPSErrors=True
+    New Page    https://${NODE_ADDR}/cluster-admin/
+    Fill Text    text="Username"    admin
+    Click    button >> text="Continue"
+    Fill Text    text="Password"    Nethesis,1234
+    Click    button >> text="Log in"
+    Wait For Elements State    css=#main-content    visible    timeout=15s
+    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${MODULE_ID}
+    Wait For Elements State    iframe >>> h2 >> text="Status"    visible    timeout=15s
+    Sleep    3s
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/1._Status.png
+    Go To    https://${NODE_ADDR}/cluster-admin/#/apps/${MODULE_ID}?page=settings
+    Wait For Elements State    iframe >>> h2 >> text="Settings"    visible    timeout=15s
+    Sleep    3s
+    Take Screenshot    filename=${OUTPUT DIR}/browser/screenshot/2._Settings.png
+    Close Browser
+
 Remove autoupdater module cleanly
     ${rc} =    Execute Command    remove-module --no-preserve ${MODULE_ID}    return_rc=True    return_stdout=False
     Should Be Equal As Integers    ${rc}    0
