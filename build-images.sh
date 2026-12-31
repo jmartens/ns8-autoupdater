@@ -44,7 +44,6 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.tcp-ports-demand=1" \
     --label="org.nethserver.rootfull=1" \
     --label="org.nethserver.max-per-node=1" \
-    --label="org.nethserver.images=" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
