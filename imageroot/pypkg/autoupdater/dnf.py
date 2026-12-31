@@ -1,9 +1,8 @@
-import sys
 import configparser
 import platform
 import subprocess
+import sys
 from .base import OsUpdateBackend, SystemUpgradeType
-
 
 class DnfAutomaticBackend(OsUpdateBackend):
     name = "dnf"
@@ -17,10 +16,18 @@ class DnfAutomaticBackend(OsUpdateBackend):
 
     def ensure_installed(self) -> None:
         if not self.is_installed():
-            subprocess.run(["dnf", "install", "-y", "dnf-automatic"], stdout=sys.stderr, check=True)
+            subprocess.run(
+                ["dnf", "install", "-y", "dnf-automatic"],
+                stdout=sys.stderr,
+                check=True,
+            )
 
     def apply_config(
-        self, update_mode: str, notify_email: str, sendmail_bin: str
+        self,
+        update_mode: str,
+        notify_email: str,
+        sendmail_bin: str,
+        upgrade_type: SystemUpgradeType = SystemUpgradeType.SECURITY,
     ) -> None:
         config = configparser.ConfigParser()
         config.read("/etc/dnf/automatic.conf")
@@ -28,6 +35,11 @@ class DnfAutomaticBackend(OsUpdateBackend):
             if not config.has_section(section):
                 config.add_section(section)
 
+        config["commands"]["upgrade_type"] = (
+            "security"
+            if SystemUpgradeType(upgrade_type) == SystemUpgradeType.SECURITY
+            else "default"
+        )
         config["commands"]["download_updates"] = "yes"
         config["commands"]["apply_updates"] = (
             "yes" if update_mode in ("apply", "reboot") else "no"

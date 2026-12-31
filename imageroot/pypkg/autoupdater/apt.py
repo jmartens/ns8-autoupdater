@@ -1,8 +1,7 @@
-import sys
 import os
 import subprocess
+import sys
 from .base import OsUpdateBackend, SystemUpgradeType
-
 
 class AptUnattendedBackend(OsUpdateBackend):
     name = "apt"
@@ -19,7 +18,12 @@ class AptUnattendedBackend(OsUpdateBackend):
     def ensure_installed(self) -> None:
         if not self.is_installed():
             env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive"}
-            subprocess.run(["apt-get", "update", "-qq"], env=env, stdout=sys.stderr, check=True)
+            subprocess.run(
+                ["apt-get", "update", "-qq"],
+                env=env,
+                stdout=sys.stderr,
+                check=True,
+            )
             subprocess.run(
                 ["apt-get", "install", "-y", "-qq", "unattended-upgrades"],
                 env=env,
@@ -28,7 +32,11 @@ class AptUnattendedBackend(OsUpdateBackend):
             )
 
     def apply_config(
-        self, update_mode: str, notify_email: str, sendmail_bin: str
+        self,
+        update_mode: str,
+        notify_email: str,
+        sendmail_bin: str,
+        upgrade_type: SystemUpgradeType = SystemUpgradeType.SECURITY,
     ) -> None:
         os.makedirs("/etc/apt/apt.conf.d", exist_ok=True)
 
@@ -41,8 +49,22 @@ class AptUnattendedBackend(OsUpdateBackend):
         with open("/etc/apt/apt.conf.d/20auto-upgrades", "w", encoding="utf-8") as f:
             f.write(auto_upgrades)
 
+        if SystemUpgradeType(upgrade_type) == SystemUpgradeType.SECURITY:
+            origins = (
+                'Unattended-Upgrade::Origins-Pattern {\n'
+                '    "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";\n'
+                '};\n'
+            )
+        else:
+            origins = (
+                'Unattended-Upgrade::Origins-Pattern {\n'
+                '    "origin=Debian,codename=${distro_codename},label=Debian";\n'
+                '    "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";\n'
+                '    "origin=Debian,codename=${distro_codename}-updates";\n'
+                '};\n'
+            )
+
         auto_reboot = "true" if update_mode == "reboot" else "false"
-        mail_lines = ""
         if notify_email:
             safe_email = notify_email.replace('"', '\\"')
             mail_lines = (
@@ -53,6 +75,7 @@ class AptUnattendedBackend(OsUpdateBackend):
             mail_lines = 'Unattended-Upgrade::Mail "";\n'
 
         local_conf = (
+            f"{origins}"
             f'Unattended-Upgrade::Automatic-Reboot "{auto_reboot}";\n'
             f"{mail_lines}"
         )
