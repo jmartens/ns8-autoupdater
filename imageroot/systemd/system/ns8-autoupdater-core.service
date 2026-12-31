@@ -5,5 +5,4 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/api-cli run update-core
-ExecStart=/usr/local/bin/api-cli run update-modules
+ExecStart=/usr/local/bin/ns8-autoupdater-core-run

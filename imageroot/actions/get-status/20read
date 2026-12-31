@@ -1,34 +1,14 @@
 #!/usr/bin/env python3
 import json
 import os
-import subprocess
 import sys
 import agent
+from autoupdater import get_os_update_backend, get_timer_status
 
-def get_timer_info(unit: str) -> dict:
-    res = subprocess.run(
-        [
-            "systemctl",
-            "show",
-            unit,
-            "--property=ActiveState,UnitFileState,NextElapseUSecRealtime,LastTriggerUSec",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    props = {}
-    for line in res.stdout.splitlines():
-        if "=" in line:
-            k, v = line.split("=", 1)
-            props[k] = v.strip()
-
-    return {
-        "active": props.get("ActiveState") == "active",
-        "enabled": props.get("UnitFileState") == "enabled",
-        "next_run": props.get("NextElapseUSecRealtime") or "n/a",
-        "last_run": props.get("LastTriggerUSec") or "n/a",
-    }
+try:
+    os_timer_status = get_os_update_backend().get_status()
+except RuntimeError:
+    os_timer_status = get_timer_status("unknown.timer", installed=False)
 
 rdb = agent.redis_connect()
 module_id = os.environ["MODULE_ID"]
@@ -44,8 +24,8 @@ json.dump(
         "images": [],
         "volumes": [],
         "timers": {
-            "os_updates": get_timer_info("dnf-automatic.timer"),
-            "ns8_updates": get_timer_info("ns8-autoupdater-core.timer"),
+            "os_updates": os_timer_status,
+            "ns8_updates": get_timer_status("ns8-autoupdater-core.timer", installed=True),
         },
     },
     sys.stdout,

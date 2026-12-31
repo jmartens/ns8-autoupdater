@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+import json
+import os
+import sys
+import agent
+from autoupdater import get_os_update_backend
+from autoupdater_helpers import sync_smtp_env
+
+data = json.load(sys.stdin)
+
+mail_module = data["mail_module"].strip()
+notify_email = data["notify_email"].strip()
+
+agent.set_env("MAIL_MODULE", mail_module)
+agent.set_env("NOTIFY_EMAIL", notify_email)
+agent.set_env("OS_UPDATES", str(data["os_updates"]))
+agent.set_env("NS8_UPDATES", str(data["ns8_updates"]))
+agent.set_env("SCHEDULE_TIME", data["schedule_time"])
+agent.set_env("RANDOM_DELAY", data["random_delay"])
+agent.set_env("UPDATE_MODE", data["update_mode"])
+
+sync_smtp_env(mail_module)
+
+backend = get_os_update_backend()
+sendmail_bin = os.path.abspath("../bin/ns8-autoupdater-sendmail")
+
+if data["os_updates"]:
+    backend.ensure_installed()
+    backend.apply_config(data["update_mode"], notify_email, sendmail_bin)
+
+backend.configure_timer(
+    schedule_time=data["schedule_time"],
+    random_delay=data["random_delay"],
+    enabled=data["os_updates"],
+)

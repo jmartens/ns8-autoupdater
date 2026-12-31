@@ -117,7 +117,10 @@
           <div class="key-value-setting">
             <span class="label">{{ $t("status.timer_status") }}</span>
             <span class="value">{{
-              status.timers.os_updates && status.timers.os_updates.active
+              !status.timers.os_updates ||
+              status.timers.os_updates.installed === false
+                ? $t("status.timer_not_installed")
+                : status.timers.os_updates.active
                 ? $t("status.timer_active")
                 : $t("status.timer_inactive")
             }}</span>
