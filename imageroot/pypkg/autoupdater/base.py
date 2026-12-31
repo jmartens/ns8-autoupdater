@@ -2,7 +2,6 @@ import os
 import subprocess
 from abc import ABC, abstractmethod
 
-
 def configure_systemd_timer(
     unit: str, schedule_time: str, random_delay: str, enabled: bool
 ) -> None:
@@ -20,6 +19,11 @@ def configure_systemd_timer(
     timer_action = "enable" if enabled else "disable"
     subprocess.run(["systemctl", timer_action, "--now", unit], check=True)
 
+def configure_service_syslog(service_unit: str, module_id: str) -> None:
+    override_dir = f"/etc/systemd/system/{service_unit}.d"
+    os.makedirs(override_dir, exist_ok=True)
+    with open(os.path.join(override_dir, "override.conf"), "w", encoding="utf-8") as f:
+        f.write(f"[Service]\nSyslogIdentifier={module_id}\n")
 
 def get_timer_status(unit: str, installed: bool = True) -> dict:
     if not installed:
@@ -56,10 +60,13 @@ def get_timer_status(unit: str, installed: bool = True) -> dict:
         "last_run": props.get("LastTriggerUSec") or "n/a",
     }
 
-
 class OsUpdateBackend(ABC):
     name: str
     timer_unit: str
+
+    @property
+    def service_unit(self) -> str:
+        return self.timer_unit.removesuffix(".timer") + ".service"
 
     @abstractmethod
     def is_installed(self) -> bool:
@@ -80,10 +87,16 @@ class OsUpdateBackend(ABC):
         pass
 
     def configure_timer(
-        self, schedule_time: str, random_delay: str, enabled: bool
+        self,
+        schedule_time: str,
+        random_delay: str,
+        enabled: bool,
+        module_id: str | None = None,
     ) -> None:
         if not enabled and not self.is_installed():
             return
+        if module_id:
+            configure_service_syslog(self.service_unit, module_id)
         configure_systemd_timer(self.timer_unit, schedule_time, random_delay, enabled)
 
     def get_status(self) -> dict:
