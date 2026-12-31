@@ -10,10 +10,12 @@ data = json.load(sys.stdin)
 
 mail_module = data["mail_module"].strip()
 notify_email = data["notify_email"].strip()
+os_upgrade_type = SystemUpgradeType(data.get("os_upgrade_type", SystemUpgradeType.SECURITY.value))
 
 agent.set_env("MAIL_MODULE", mail_module)
 agent.set_env("NOTIFY_EMAIL", notify_email)
 agent.set_env("OS_UPDATES", str(data["os_updates"]))
+agent.set_env("OS_UPGRADE_TYPE", os_upgrade_type.value)
 agent.set_env("NS8_UPDATES", str(data["ns8_updates"]))
 agent.set_env("SCHEDULE_TIME", data["schedule_time"])
 agent.set_env("RANDOM_DELAY", data["random_delay"])
@@ -27,7 +29,12 @@ module_id = os.environ.get("MODULE_ID", "autoupdater")
 
 if data["os_updates"]:
     backend.ensure_installed()
-    backend.apply_config(data["update_mode"], notify_email, sendmail_bin)
+    backend.apply_config(
+        data["update_mode"],
+        notify_email,
+        sendmail_bin,
+        upgrade_type=os_upgrade_type,
+    )
 
 backend.configure_timer(
     schedule_time=data["schedule_time"],

@@ -31,6 +31,7 @@ config = {
     "mail_module": os.environ.get("MAIL_MODULE", "smarthost"),
     "notify_email": notify_email,
     "os_updates": os.environ.get("OS_UPDATES", "True") == "True",
+    "os_upgrade_type": os.environ.get("OS_UPGRADE_TYPE", SystemUpgradeType.SECURITY.value),
     "ns8_updates": os.environ.get("NS8_UPDATES", "False") == "True",
     "ns8_update_scope": saved_scope,
     "is_leader": is_leader,
